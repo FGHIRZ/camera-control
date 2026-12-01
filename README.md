@@ -4,7 +4,7 @@ Your body is the controller. A webcam-driven third-person sandbox in the browser
 your body (MediaPipe pose, hands and face tracking, all running locally in the tab), you move
 through a large world by stepping around your room, and poses trigger powers.
 
-**Play:** open the page, click *Enable camera*, stand ~2.5 m back so your whole body is in frame,
+**Play: https://fghirz.github.io/camera-control/** (Chrome or Edge, webcam needed). Open the page, click *Enable camera*, stand ~2.5 m back so your whole body is in frame,
 and follow the calibration prompts.
 
 | Do this | Get this |
