@@ -82,6 +82,7 @@ export class Multiplayer {
     r = { id, char, name: '…', color: hashColor(id), got: false, flags: 0, hp: 1, pos: new THREE.Vector3(), heading: 0,
       target: null, tag: null, flash: 0 };
     char.tint(r.color);
+    char.root.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
     char.root.visible = false; char.shadow.visible = false; // until the first state arrives
     this.scene.add(char.root, char.shadow);
     this.peers.set(id, r);

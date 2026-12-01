@@ -46,12 +46,15 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; // the campfire casts soft shadows
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 viewport.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
 const world = createWorld(scene);
 const hero = new Character();
+hero.root.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
 scene.add(hero.root, hero.shadow);
 const fx = new Effects(scene);
 
@@ -124,15 +127,10 @@ $('#avatarMode').addEventListener('change', () => { roomBase = null; });
 
 // ---------- Player state ----------
 const player = {
-  pos: new THREE.Vector3(), vel: new THREE.Vector3(), velY: 0, heading: 0, grounded: true,
+  pos: new THREE.Vector3(0, 0, -4), vel: new THREE.Vector3(), velY: 0, heading: 0, grounded: true, // start facing the campfire
   hp: 1, mp: 1, sp: 1, castCharge: 0, camDist: 6.5, camPitch: 0, shake: 0,
 };
-const beacons = [
-  { pos: new THREE.Vector3(0, 0, -120), color: '#ff6b3d' },
-  { pos: new THREE.Vector3(140, 0, 40), color: '#4dd6ff' },
-  { pos: new THREE.Vector3(-90, 0, 160), color: '#a2ff5c' },
-  { pos: new THREE.Vector3(-200, 0, -60), color: '#ff4fd8' },
-];
+const beacons = [{ pos: new THREE.Vector3(0, 0, 0), color: '#ffa24d' }]; // the campfire, on the compass
 
 // Mouse: drag on the 3D view to turn (left/right) and tilt the camera (up/down).
 let drag = null;
@@ -250,7 +248,7 @@ const poseEffects = {
 const SPAWN_R = 4;
 function respawn(P) {
   const a = Math.random() * Math.PI * 2;
-  P.pos.set(Math.cos(a) * SPAWN_R, 0, Math.sin(a) * SPAWN_R); P.vel.set(0, 0, 0); P.velY = 0; P.grounded = true; P.hp = 1;
+  P.pos.set(Math.cos(a) * SPAWN_R, 0, Math.sin(a) * SPAWN_R); P.heading = Math.atan2(-P.pos.x, -P.pos.z); P.vel.set(0, 0, 0); P.velY = 0; P.grounded = true; P.hp = 1;
 }
 const mp = new Multiplayer({ scene, fx, cb: {
   log,
@@ -877,7 +875,7 @@ function updateHud(P) {
   $('#hdg').textContent = Math.round(bearingOf(Math.sin(P.heading), Math.cos(P.heading))) + '°';
 }
 
-camera.position.set(0, 4, -7);
+camera.position.set(0, 4, -11);
 // Debug handle for live tuning from the devtools console.
 window.__cc = { gestures, player, hero, selectSource, handState, bodySolver, powers, locomotion, poseBook, poseEffects, timeStop, powerState, mp, fx, get tracker() { return tracker; } };
 frame();
