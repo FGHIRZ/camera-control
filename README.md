@@ -57,6 +57,7 @@ index.html, styles.css    the game page
 src/                      game modules (tracking, body solver, avatar, locomotion, powers, effects)
 poses/                    captured poses (+ index.json, kept up to date by serve.py)
 serve.py                  local dev server
+docs/                     technical documentation (architecture, tracking, gameplay, multiplayer, dev)
 research/                 everything used to build and tune it: design log, benchmarks,
                           Python pose server, replay viewer (see research/README.md)
 ```

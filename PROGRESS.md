@@ -39,6 +39,16 @@ Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
 Newest first. One entry per work session or notable commit: date, who, what was done, and what
 the other person needs to know (files touched, gotchas, anything broken).
 
+### 2026-12-01 · Erwan (docs)
+- New `docs/` folder: technical documentation of the whole project (`docs/README.md` index,
+  `architecture.md`, `tracking.md`, `gameplay.md`, `multiplayer.md`, `development.md`). Describes the
+  code as it is; links to APPROACH.md for the measured reasons instead of copying them. No code changed.
+- `README.md` layout and `CLAUDE.md` "Layout" now point to `docs/`. When you change how something
+  works, update the matching page.
+- Sent as a pull request (not a direct push) so Paul can review it. `docs/development.md`, "Known
+  stale references", lists a few outdated mentions found while reading (APPROACH.md `src/objects.js`
+  and `src/replay.js`, `pose_server.py` docstring, the Gestures help card).
+
 ### 2026-12-01 · Paul (later)
 - `CLAUDE.md`: we now commit and push **directly to `main`**, no branches or pull requests.
   `git pull --rebase` before starting and before pushing, never force-push.
