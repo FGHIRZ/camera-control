@@ -131,9 +131,7 @@ issue, pull request or review. It needs an `ANTHROPIC_API_KEY` or `CLAUDE_CODE_O
 
 ## Known stale references
 
-- APPROACH.md mentions `src/objects.js` ("Phone in hand") and `src/replay.js`: neither exists now
-  (the replay viewer is `research/replay.js`). Older APPROACH.md entries also use pre-reorganisation
-  paths, as its header note says.
+- Older APPROACH.md entries use pre-reorganisation paths, as its header note says.
 - The first line of the `pose_server.py` docstring says the browser sends JPEG frames; the protocol
   below it (and `ServerSource`) uses raw RGB, JPEG is still accepted.
 - The *Gestures* help card in `index.html` describes Game mode, not the default Play mode (the

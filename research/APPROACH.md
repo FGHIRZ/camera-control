@@ -212,7 +212,10 @@ so the neck is oriented from its columns (eased a little). Face lost > 0.3 s -> 
 ear/shoulder estimate. "head" checkbox in the camera card; stats show ms and found %.
 Checked on 3 webcam frames from a screen recording: full frame found 0/3 faces, the crop 3/3.
 
-## Phone in hand (src/objects.js)
+## Phone in hand (src/objects.js, since removed)
+> **Note (2026-12-01):** `src/objects.js` and the phone feature are no longer in the code; this
+> section is kept as history.
+
 MediaPipe Object Detector (EfficientDet-Lite0, COCO "cell phone") on a 320 px crop around each hand
 (2.4x the tracked hand's size, or around the body wrist), 5 runs/s alternating hands. Hysteresis:
 shown after 2 detections in a row, hidden after 4 misses. The avatar's hand gets a phone (back on the
@@ -231,12 +234,12 @@ Each step only counts while the pose is held (still = joints moved < 4 cm, wrist
 leaving the pose restarts its progress bar. The lengths are set and locked in the solver
 (setProportions). Tested with synthetic poses: wrong pose doesn't advance, lengths exact.
 
-## Replay viewer (replay.html, src/replay.js)
-http://localhost:5173/replay.html — plays a recording through 1-4 pipelines side by side with the
+## Replay viewer (research/replay.html, research/replay.js)
+http://localhost:5173/research/replay.html — plays a recording through 1-4 pipelines side by side with the
 real avatar (front view, not mirrored), raw MediaPipe as white ghost lines, a timeline with the test
 phases, wrist speed per panel and snap ticks, per-panel snaps/min. Space play/pause, ←/→ frame
 (Shift = 0.5 s), drag the timeline to scrub, speed 0.1-1x. "Copy link" gives
-replay.html?rec=<file>&p=solver,raw&t=42.5 to share an exact moment + setup. Pipelines: current
+research/replay.html?rec=<file>&p=solver,raw&t=42.5 to share an exact moment + setup. Pipelines: current
 solver, before arm IK / locked lengths, without motion blending, before the solver (2 filters), raw.
 Hands are not replayed yet (relaxed).
 
