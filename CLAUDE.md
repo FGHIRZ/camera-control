@@ -35,7 +35,9 @@ Two people work on it, each with their own Claude, plus @claude on GitHub: keep 
 - **Never commit** licensed or private data: `research/*.zip` (MANO / SMPL-X, licences forbid
   redistribution), `research/models/`, `research/recordings/` (webcam video of real people),
   `poses/*.jpg`, any API key or token. `.gitignore` covers them; don't force-add.
-- `main` is the live site. Work on a branch and open a pull request; merge only when it runs.
+- Commit and push **directly to `main`**: no branches, no pull requests. `main` is the live site, so
+  check the change runs before pushing. Two people push to it: `git pull --rebase` before starting
+  and again right before pushing, and never force-push.
 - Ask the user before downloading models or other large files, and say what and how big.
 - Players have no special hardware and install nothing: one webcam, a recent Chrome/Edge, any laptop.
   Keep frame rate in mind (MediaPipe already shares the GPU).
