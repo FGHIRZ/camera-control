@@ -49,6 +49,7 @@ export class Effects {
   }
 
   // Tracer bullet (pose book: shooter): a bright streak flying along dir, sparks where it lands.
+  // Returns the live item (its obj.position moves; set life = 0 to remove it).
   bullet(from, dir) {
     const m = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.025, 0.9, 6).rotateX(Math.PI / 2),
@@ -58,7 +59,8 @@ export class Effects {
     m.lookAt(from.clone().add(dir));
     m.add(new THREE.PointLight(0xffb84d, 4, 5));
     this.scene.add(m);
-    this.items.push({ kind: 'bullet', obj: m, vel: dir.clone().multiplyScalar(70), life: 1.6 });
+    const bullet = { kind: 'bullet', obj: m, vel: dir.clone().multiplyScalar(70), life: 1.6 };
+    this.items.push(bullet);
     // muzzle flash
     const flash = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6),
       new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -66,6 +68,7 @@ export class Effects {
     flash.add(new THREE.PointLight(0xffc266, 12, 4));
     this.scene.add(flash);
     this.items.push({ kind: 'flash', obj: flash, life: 0.07, max: 0.07 });
+    return bullet; // multiplayer: the shooter checks it against other players (life = 0 removes it)
   }
 
   // Billboard text (canvas texture), always drawn on top. Returns the sprite; caller positions it.

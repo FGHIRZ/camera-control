@@ -567,3 +567,25 @@ Also in Mirror and Game modes (needs hand tracking on).
     3. resume after release (3 s minimum): colour floods back out from the player.
     While stopped, `fx.timeScale = 0` (bullets, sparks and dust hang in the air) and the world clock
     stops; you still move.
+
+## Multiplayer (2026-12-01, src/multiplayer.js)
+- **Transport:** Trystero 0.26.0 (CDN, loaded only when joining). Peer-to-peer WebRTC mesh; the
+  default Nostr strategy uses public relays only to introduce peers. No server, works on GitHub
+  Pages. appId `fghirz-camera-control-v1`, room id `room-<CODE>` (5 chars, no 0/O/1/I). Invite =
+  page URL `?room=CODE` (joins on load). No TURN server: very strict NATs can fail to connect.
+- **Each player is the authority over themselves.** State at 15 Hz to everyone: name, position (cm),
+  heading, `Character.snapshot()` (all 46 joint quaternions as int16 + hips position; same joint
+  order on every avatar copy), flags (laser, flying), hp. About 750 B per message, ~11 KB/s per
+  peer. Other avatars glide toward their latest state (`follow` 14/s) instead of stepping at 15 Hz,
+  and are tinted with a colour hashed from their peer id, with a name tag.
+- **Events:**
+  - `shot`: everyone draws the bullet; only the shooter checks hits, sweeping 6 sub-steps per frame
+    against a 0.38 m × 1.9 m body capsule.
+  - `hit`: sent to the victim, who lowers their own hp (bullet 0.12; laser 0.5/s, sent in 0.2 s chunks).
+  - `ko`: announced at zero hp; the victim respawns on a 4 m ring with full hp. Regeneration is 0.03/s.
+  - `warudo`: on at the start, off when the stopper's own time-stop enters its resume phase.
+    Everyone else runs the time-stop effect centred on the stopper, and while it is frozen their
+    movement, powers, pose book and avatar update are all skipped. Only the stopper moves, as in JoJo.
+- **Tested** with two tabs on localhost: both see each other at the right positions, a bullet hit
+  (shooter "HIT BOB", victim -0.12 hp), laser 0.5 s ≈ -0.2 hp, and time stop freezes and releases
+  the other player.

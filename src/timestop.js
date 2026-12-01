@@ -5,6 +5,7 @@
 //   4. resume: colour floods back out from the player.
 // begin() starts it, release() asks to resume (honoured once minStop has passed), update(dt) runs it.
 // `frozen` is true while time should be stopped (main.js freezes effects and world animation).
+// owner: 'me', or the multiplayer peer id of whoever stopped time (then only they can move).
 import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
@@ -48,12 +49,15 @@ export class TimeStop {
   constructor() {
     this.pass = new ShaderPass(Shader);
     this.pass.enabled = false;
-    this.phase = 'off'; this.t = 0; this.minStop = 3; this.wantResume = false;
+    this.phase = 'off'; this.t = 0; this.minStop = 3; this.wantResume = false; this.owner = null; this.stopFor = 3;
   }
   get frozen() { return this.phase === 'stopped' || (this.phase === 'burst' && this.t > 0.9); }
   get active() { return this.phase !== 'off'; }
-  begin() { if (this.phase === 'off' || this.phase === 'resume') { this.phase = 'burst'; this.t = 0; this.wantResume = false; this.pass.enabled = true; } }
-  release() { this.wantResume = true; }
+  begin(owner = 'me') {
+    if (this.phase === 'off' || this.phase === 'resume') { this.phase = 'burst'; this.t = 0; this.wantResume = false; this.pass.enabled = true; this.owner = owner; }
+  }
+  // now: resume without waiting for minStop (the remote owner already waited, or left the room)
+  release(now = false) { this.wantResume = true; this.stopFor = now ? 0 : this.minStop; }
 
   // center: player position on screen (uv 0..1); aspect: width / height
   update(dt, center, aspect) {
@@ -73,11 +77,11 @@ export class TimeStop {
       if (t >= 0.9) { this.phase = 'stopped'; this.t = 0; u.uRadius.value = 0; u.uGrey.value = 1; }
     } else if (this.phase === 'stopped') {
       u.uTick.value = Math.exp(-((this.t % 1) * 8)); // a pulse every second: the stopped clock ticking
-      if (this.wantResume && this.t >= this.minStop) { this.phase = 'resume'; this.t = 0; }
+      if (this.wantResume && this.t >= this.stopFor) { this.phase = 'resume'; this.t = 0; }
     } else if (this.phase === 'resume') {
       u.uTick.value = 0;
       u.uColorBack.value = ease(this.t / 0.7) * maxR;
-      if (this.t >= 0.7) { this.phase = 'off'; u.uGrey.value = 0; u.uColorBack.value = 0; this.pass.enabled = false; }
+      if (this.t >= 0.7) { this.phase = 'off'; this.owner = null; u.uGrey.value = 0; u.uColorBack.value = 0; this.pass.enabled = false; }
     }
   }
 }

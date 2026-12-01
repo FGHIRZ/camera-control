@@ -123,6 +123,26 @@
         </div>
       </div>
 
+      <div class="card" id="mpCard">
+        <div class="card-h"><span>MULTIPLAYER</span><span id="mpStatus" class="dim mono">offline</span></div>
+        <div id="mpJoin" class="mp-join">
+          <label class="field">Your name <input id="mpName" maxlength="16" /></label>
+          <div class="row">
+            <button id="mpCreateBtn" class="primary">Create room</button>
+            <input id="mpCode" class="mono" maxlength="8" placeholder="CODE" title="Room code from a friend" />
+            <button id="mpJoinBtn">Join</button>
+          </div>
+        </div>
+        <div id="mpIn" hidden>
+          <div class="row mp-room">
+            <span>Room <b id="mpRoom" class="mono"></b></span>
+            <button id="mpCopy">Copy invite link</button>
+            <button id="mpLeave">Leave</button>
+          </div>
+          <div id="mpPlayers" class="mp-players mono"></div>
+        </div>
+      </div>
+
       <div class="card" id="posesCard">
         <div class="card-h"><span>POSES</span><span class="dim mono">hold a pose to trigger it</span></div>
         <form id="poseForm" hidden>

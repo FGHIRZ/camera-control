@@ -33,6 +33,7 @@ import { Locomotion } from './locomotion.js';
 import { Powers } from './powers.js';
 import { PoseBook } from './posebook.js';
 import { TimeStop } from './timestop.js';
+import { Multiplayer, newRoomCode, cleanCode } from './multiplayer.js';
 import { Character } from './character.js';
 import { createWorld } from './world.js';
 import { Effects } from './effects.js';
@@ -215,7 +216,8 @@ const powerState = { flying: false, shooting: false, shotT: 0, warudoLift: false
 const SHOT_EVERY = 0.45; // s between bullets while the shooter pose is held
 function shoot(P) {
   const r = hero.palmRay('right', 35);
-  fx.bullet(r.from.addScaledVector(r.dir, 0.12), r.dir);
+  const from = r.from.addScaledVector(r.dir, 0.12);
+  mp.shot(from, r.dir, fx.bullet(from, r.dir));
   P.shake = Math.max(P.shake, 0.08);
 }
 const poseEffects = {
@@ -236,7 +238,7 @@ const poseEffects = {
   'the-warudo': {
     start: ({ player: P }) => {
       if (timeStop.active && timeStop.phase !== 'resume') return;
-      timeStop.begin(); powerState.warudoLift = true; powerState.warudoT = 0;
+      timeStop.begin('me'); mp.warudo(true); powerState.warudoLift = true; powerState.warudoT = 0;
       fx.removeText(powerState.warudoText);
       powerState.warudoText = fx.text('ZA WARUDO!');
       P.shake = Math.max(P.shake, 0.3); log('ZA WARUDO!', 'magic');
@@ -244,6 +246,72 @@ const poseEffects = {
     end: () => { timeStop.release(); },
   },
 };
+// ---------- Multiplayer (src/multiplayer.js): rooms by code, players connect directly ----------
+const SPAWN_R = 4;
+function respawn(P) {
+  const a = Math.random() * Math.PI * 2;
+  P.pos.set(Math.cos(a) * SPAWN_R, 0, Math.sin(a) * SPAWN_R); P.vel.set(0, 0, 0); P.velY = 0; P.grounded = true; P.hp = 1;
+}
+const mp = new Multiplayer({ scene, fx, cb: {
+  log,
+  onPeers: () => renderRoom(),
+  // Someone hit me: lose hp; at zero, knocked out -> respawn near the middle with full hp.
+  onHit: (dmg, by, kind, byId) => {
+    const P = player;
+    if (P.hp <= 0) return;
+    P.hp = Math.max(P.hp - dmg, 0);
+    P.shake = Math.max(P.shake, kind === 'laser' ? 0.12 : 0.3);
+    if (kind !== 'laser') log(`HIT BY ${by.toUpperCase()}`, 'hit');
+    if (P.hp <= 0) { log(`KNOCKED OUT BY ${by.toUpperCase()}`, 'hit'); mp.knockedOutBy(byId); fx.shockwave(P.pos); respawn(P); }
+  },
+  // Another player's ZA WARUDO: time stops for me too, and I can't move until it ends.
+  onWarudo: (id, on, who) => {
+    if (on && !timeStop.active) { timeStop.begin(id); log(`${(who ?? '').toUpperCase()}: ZA WARUDO!`, 'magic'); }
+    else if (!on && timeStop.owner === id) timeStop.release(true);
+  },
+} });
+function renderRoom() {
+  const online = mp.state !== 'offline';
+  $('#mpJoin').hidden = online; $('#mpIn').hidden = !online;
+  $('#mpStatus').textContent = mp.state === 'joining' ? 'joining…' : online ? `${mp.list().length + 1} in room` : 'offline';
+  if (!online) return;
+  $('#mpRoom').textContent = mp.code;
+  const rows = [`<div><i style="background:${mp.color ?? '#ff8a3d'}"></i>${escapeHtml(mp.name)} <span class="dim">(you)</span></div>`]
+    .concat(mp.list().map((r) => `<div><i style="background:${r.color}"></i>${escapeHtml(r.name)} <span class="dim">${Math.round(r.hp * 100)} hp</span></div>`));
+  if (!mp.list().length) rows.push('<div class="dim">Waiting for players: share the invite link</div>');
+  $('#mpPlayers').innerHTML = rows.join('');
+}
+const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const storedName = (() => { try { return localStorage.getItem('cc.name'); } catch { return null; } })();
+$('#mpName').value = storedName || `Player ${Math.floor(100 + Math.random() * 900)}`;
+async function joinRoom(code) {
+  code = cleanCode(code);
+  if (!code) { $('#mpCode').focus(); return; }
+  const name = $('#mpName').value.trim() || 'Player';
+  try { localStorage.setItem('cc.name', name); } catch { /* private mode */ }
+  try {
+    await mp.join(code, name);
+    respawn(player);
+    const u = new URL(location.href); u.searchParams.set('room', code); history.replaceState(null, '', u);
+    log(`ROOM ${code}`, 'sys');
+  } catch (e) { console.error(e); mp.leave(); log('COULD NOT JOIN (offline?)', 'sys'); }
+  renderRoom();
+}
+$('#mpCreateBtn').addEventListener('click', () => joinRoom(newRoomCode()));
+$('#mpJoinBtn').addEventListener('click', () => joinRoom($('#mpCode').value));
+$('#mpCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom($('#mpCode').value); });
+$('#mpLeave').addEventListener('click', () => {
+  mp.leave(); const u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); renderRoom();
+});
+$('#mpCopy').addEventListener('click', async () => {
+  const u = new URL(location.href); u.search = ''; u.searchParams.set('room', mp.code);
+  try { await navigator.clipboard.writeText(u.href); log('INVITE LINK COPIED', 'sys'); } catch { prompt('Invite link:', u.href); }
+});
+setInterval(() => { if (mp.online) renderRoom(); }, 1000); // hp in the player list
+// Invite link: ?room=CODE joins straight away.
+const inviteCode = cleanCode(new URLSearchParams(location.search).get('room'));
+if (inviteCode) { $('#mpCode').value = inviteCode; joinRoom(inviteCode); }
+
 const poseBook = new PoseBook();
 const poseRows = {};
 function renderPoseList() {
@@ -608,6 +676,9 @@ function frame() {
     const m = locomotion.update(pose, pose?.dt ?? dt);
     a = { ...emptyActions(), moveY: m.moveY, turn: m.turn, sprint: m.sprint, jump: m.jump };
   } else a = keyboard.merge(a); // keyboard only outside Play mode (Mirror: test moves, Game: fallback)
+  // Another player stopped time: you can't move, use powers, or even twitch until it ends.
+  const frozenByOther = timeStop.frozen && timeStop.owner !== 'me';
+  if (frozenByOther) { a = emptyActions(); player.vel.set(0, 0, 0); }
   const attackFromKeyboard = a.attack && !gestureAttack;
   window.__cc && (window.__cc.last = { a, pose });
 
@@ -672,14 +743,14 @@ function frame() {
   // Tracking lost (out of frame, occluded): the avatar keeps its last pose instead of going limp.
   if (pose) lastAvatarPose = pose;
   const smooth = solveForAvatar(pose ?? lastAvatarPose, hands);
-  hero.update(dt, {
+  if (!frozenByOther) hero.update(dt, {
     speed, moveY: a.moveY, grounded: P.grounded, crouch: a.crouch, block: a.block,
     cast: a.cast, castCharge: P.castCharge, attack: a.attack, shout: a.shout, attackFromKeyboard,
     pose: smooth.pose, hands: smooth.hands, head, mirror: copyBody, roomOffset, lean: { x: a.moveX * 0.6, y: a.moveY * 0.5 },
   });
   hero.root.updateMatrixWorld(true);
   // Powers: laser beams from both palms while the pose is held.
-  const pw = hm !== 'off' ? powers.update(pose, hands, dt) : { laser: false };
+  const pw = hm !== 'off' && !frozenByOther ? powers.update(pose, hands, dt) : { laser: false };
   if (pw.laser && !prevActions.laser) { log('LASER', 'magic'); P.shake = Math.max(P.shake, 0.25); }
   prevActions.laser = pw.laser;
   for (const side of ['left', 'right']) {
@@ -687,7 +758,7 @@ function frame() {
     fx.beam(side, r?.from, r?.dir, dt);
   }
   // Captured poses (pose book): coded effects, or a sparkle + log line until one is coded.
-  const poseResults = poseBook.update(pose, hands, dt);
+  const poseResults = frozenByOther ? [] : poseBook.update(pose, hands, dt);
   for (const r of poseResults) {
     const eff = poseEffects[r.id], ctx = { pose, hands, hero, fx, player: P, log };
     if (r.started) { if (eff?.start) eff.start(ctx); else { log(`POSE · ${r.name.toUpperCase()}`, 'magic'); fx.dust(P.pos, 18, 0xffd27a, 1.1); } }
@@ -710,6 +781,12 @@ function frame() {
     if (k > 3) { fx.removeText(sp); powerState.warudoText = null; }
   }
   if (powerState.warudoLift && (!timeStop.active || timeStop.phase === 'resume')) powerState.warudoLift = false;
+  // Multiplayer: draw the other players, check my bullets / lasers against them, send my state.
+  if (timeStop.owner === 'me' && timeStop.phase === 'resume' && prevActions.tsPhase === 'stopped') mp.warudo(false);
+  prevActions.tsPhase = timeStop.phase;
+  mp.update(dt, { P, hero, flags: (pw.laser ? 1 : 0) | (powerState.flying ? 2 : 0),
+    lasers: pw.laser ? [hero.palmRay('left'), hero.palmRay('right')] : [] });
+  P.hp = Math.min(P.hp + 0.03 * dt, 1); // slow regeneration
   // Stopped time freezes projectiles, particles and the world's own animation (you still move).
   fx.timeScale = timeStop.frozen ? 0 : 1;
   fx.update(dt);
@@ -737,7 +814,8 @@ function frame() {
   lap('logic');
   if (timeStop.active) {
     camera.updateMatrixWorld();
-    const c = tmpC.copy(P.pos).setY(P.pos.y + 1.2).project(camera);
+    const centre = timeStop.owner === 'me' ? P.pos : mp.positionOf(timeStop.owner) ?? P.pos;
+    const c = tmpC.copy(centre).setY(centre.y + 1.2).project(camera);
     timeStop.update(dt, new THREE.Vector2(c.x * 0.5 + 0.5, c.y * 0.5 + 0.5), camera.aspect);
   }
   composer.render();
@@ -801,5 +879,5 @@ function updateHud(P) {
 
 camera.position.set(0, 4, -7);
 // Debug handle for live tuning from the devtools console.
-window.__cc = { gestures, player, hero, selectSource, handState, bodySolver, powers, locomotion, poseBook, poseEffects, timeStop, powerState, get tracker() { return tracker; } };
+window.__cc = { gestures, player, hero, selectSource, handState, bodySolver, powers, locomotion, poseBook, poseEffects, timeStop, powerState, mp, fx, get tracker() { return tracker; } };
 frame();

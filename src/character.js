@@ -330,6 +330,46 @@ export class Character {
     this.orbLight.intensity = this.castAmt * 6;
     this.orb.rotation.y += dt * 4;
 
+    this.updateShadow();
+  }
+
+  // ---- Multiplayer (src/multiplayer.js): the avatar's whole pose as numbers, and back ----
+  // Every joint pivot in build order: identical on every copy of the avatar, so a snapshot from
+  // one player's avatar drives another player's copy joint for joint (fingers included).
+  joints() {
+    if (!this._joints) {
+      this._joints = [];
+      this.root.traverse((o) => { if (o !== this.root && !o.isMesh && !o.isLight && !o.isSprite) this._joints.push(o); });
+    }
+    return this._joints;
+  }
+  // { q: joint quaternions as ints (×32767), hp: hips position (mm) }
+  snapshot() {
+    const q = [];
+    for (const j of this.joints()) q.push(...j.quaternion.toArray().map((v) => Math.round(v * 32767)));
+    return { q, hp: this.hips.position.toArray().map((v) => Math.round(v * 1000)) };
+  }
+  // Move toward a snapshot (k = 1: jump to it).
+  applySnapshot(s, k = 1) {
+    const J = this.joints();
+    if (!s?.q || s.q.length !== J.length * 4) return;
+    J.forEach((j, i) => { tmpQ.set(s.q[i * 4], s.q[i * 4 + 1], s.q[i * 4 + 2], s.q[i * 4 + 3]).normalize(); j.quaternion.slerp(tmpQ, k); });
+    if (s.hp) this.hips.position.lerp(tmpV.set(s.hp[0] / 1000, s.hp[1] / 1000, s.hp[2] / 1000), k);
+    this.updateShadow();
+  }
+  // Recolour (other players): body panels and joints in the player's colour.
+  tint(color) {
+    const c = new THREE.Color(color);
+    const swap = new Map([
+      [this.mat.body, this.mat.body.clone()], [this.mat.joint, this.mat.joint.clone()], [this.mat.visor, this.mat.visor.clone()]]);
+    const [body, joint, visor] = [...swap.values()];
+    body.color.copy(c).lerp(new THREE.Color(0xffffff), 0.45);
+    joint.color.copy(c); joint.emissive.copy(c);
+    visor.color.copy(c); visor.emissive.copy(c);
+    this.root.traverse((o) => { if (o.isMesh && swap.has(o.material)) o.material = swap.get(o.material); });
+    this.mat = { ...this.mat, body, joint, visor };
+  }
+  updateShadow() {
     this.hips.getWorldPosition(tmpV);
     this.shadow.position.set(tmpV.x, 0.01, tmpV.z);
     const h = Math.max(this.root.position.y, 0);

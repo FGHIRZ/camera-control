@@ -17,6 +17,17 @@ and follow the calibration prompts.
 | Finger gun | tracer bullets from your fingertip |
 | Arms out low, palms up, fingers spread | ZA WARUDO: time stops |
 
+## Multiplayer
+
+In the **Multiplayer** card: *Create room* and send the invite link (*Copy invite link*), or type a
+friend's room code and *Join*. Everyone in the room sees each other's avatars, names and powers.
+Bullets and lasers hurt (HP bar; at zero you respawn), and ZA WARUDO stops time for everyone: the
+others freeze until it ends.
+
+There is no game server. Players connect directly to each other ([Trystero](https://github.com/dmotz/trystero)
+over WebRTC; public Nostr relays only introduce them), so it works from GitHub Pages. Very strict
+networks (some corporate / mobile) can block direct connections.
+
 ## Run it locally
 
 ```
