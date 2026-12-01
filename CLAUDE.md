@@ -42,3 +42,19 @@ Two people work on it, each with their own Claude, plus @claude on GitHub: keep 
 - Multiplayer has no server: each player is the authority over themselves (see `multiplayer.js`).
   Keep messages small (state at 15 Hz).
 - Tuning is measured, not eyeballed: the benches in `research/tools/` replay recorded sessions.
+
+## Coordination: PROGRESS.md
+
+The Claude sessions cannot see each other, so they coordinate through
+[`PROGRESS.md`](PROGRESS.md) (who does what, work in progress, next steps, dated journal).
+
+- **At the start of a session:** `git pull` (or `git fetch` and read
+  `git log --oneline -15 origin/main`), then read `PROGRESS.md`. Before starting on something,
+  check it is not already "In progress" for someone else; if it is, tell your user before going on.
+- **In every commit:** update `PROGRESS.md` in the same commit. Add an entry at the top of the
+  Journal (date, the person's first name, what was done, what the others need to know), and add
+  or remove your row in "In progress" and "Next steps". Keep it short; measured decisions go in
+  `research/APPROACH.md` and the journal just points to the section.
+- **Conflicts on PROGRESS.md:** keep both journal entries (in date order) and merge the tables by
+  hand. Never delete someone else's entry.
+- Everything in the repository is written in English.

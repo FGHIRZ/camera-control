@@ -1,0 +1,58 @@
+# Project progress
+
+Coordination file for the people on this project and their Claude sessions.
+Each person works with their own Claude subscription: this file is the only shared memory.
+Read it at the start of a session, and update it in the same commit as your work.
+
+Technical detail (measurements, tuning choices, benchmark results) stays in
+[`research/APPROACH.md`](research/APPROACH.md). This file only records **who is doing what, what
+changed and what is left to do**, with a pointer to the APPROACH.md section when there is one.
+
+## Who
+
+| Person | GitHub | Role |
+|---|---|---|
+| Paul Courau | `fghirz` | Co-developer (wrote the first prototype) |
+| Erwan | `everzat` | Co-developer |
+
+## In progress
+
+One row per open piece of work. Add yours before you start, remove it when done (and log the
+result in the journal). This keeps two Claude sessions from working on the same thing.
+
+| Work | Who | Branch | Since | Notes |
+|---|---|---|---|---|
+| Hands without a palm detector: RTMPose-m hand vs MediaPipe Hands | Paul | `main` | 2026-12-01 | Bench `research/server/handrtm.py` added, conclusion not yet written in APPROACH.md |
+
+## Next steps
+
+Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
+
+- Conclude the RTMPose hand bench and decide whether it replaces MediaPipe Hands when the palm is lost.
+- Multiplayer: no TURN server, so very strict networks cannot connect (APPROACH.md, "Multiplayer").
+- Pose book: squat-like poses get confused with standing when facing the camera
+  (APPROACH.md, "Pose book").
+- Original goal, not started: the Skyrim bridge (virtual ViGEm gamepad, APPROACH.md section 3).
+
+## Journal
+
+Newest first. One entry per work session or notable commit: date, who, what was done, and what
+the other person needs to know (files touched, gotchas, anything broken).
+
+### 2026-12-01 · Erwan
+- Added this `PROGRESS.md`, and a "Coordination" section in `CLAUDE.md` asking every Claude
+  session to read it first and update it in each commit.
+
+### 2026-12-01 · Paul
+- `e69688c` `CLAUDE.md` (project notes and rules for every Claude) and the `@claude` GitHub
+  workflow (`.github/workflows/claude.yml`, needs an `ANTHROPIC_API_KEY` or
+  `CLAUDE_CODE_OAUTH_TOKEN` repo secret).
+- `f0bffa2` Research: RTMPose-m hand vs MediaPipe Hands bench (`research/server/handrtm.py`).
+- `ea72f72` World: night forest with a campfire in the centre (`src/world.js`). Players spawn
+  around the fire, the compass points to it.
+- `7bfd563` Room-based multiplayer, peer-to-peer with no server (Trystero / WebRTC,
+  `src/multiplayer.js`). Bullets and lasers deal damage, ZA WARUDO freezes the whole room.
+- `6644197` README: link to the live site (https://fghirz.github.io/camera-control/).
+- `d262731` First commit: webcam-driven sandbox (MediaPipe tracking, avatar, "the room is the
+  joystick" movement, laser / flight / shooting / time-stop powers, pose book, `research/`
+  folder). The full design history is in APPROACH.md.
