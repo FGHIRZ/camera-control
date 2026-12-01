@@ -1,0 +1,21 @@
+# --- Research data and local-only assets: large, private or licensed (never publish) ---
+# webcam test sessions (your video), ~550 MB
+research/recordings/
+# open-body-tracker ONNX weights, ~250 MB (download separately)
+research/models/
+# Python environment, ~8 GB (research/server/install.sh rebuilds it)
+research/server/.venv/
+# third-party clones (install.sh re-downloads them)
+research/server/vendor/
+research/server/*.log
+# MANO / SMPL-X model archives: their licences forbid redistribution
+research/*.zip
+# capture photos (they show you and your room); the game only needs the .json
+poses/*.jpg
+
+# --- Generated / local ---
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

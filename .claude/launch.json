@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sandbox",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["K:/Projets_info/camera-controls/serve.py", "5173"],
+      "port": 5173
+    }
+  ]
+}

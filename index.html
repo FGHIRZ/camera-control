@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Camera Controls — Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <section id="viewport">
+      <!-- top HUD -->
+      <div class="hud-top">
+        <div class="brand">
+          <span class="dot"></span> CAMCTRL <em>// sandbox</em>
+        </div>
+        <div id="compass"><span class="needle"></span></div>
+        <div class="stats mono">
+          <div><b>FPS</b> <span id="fps">—</span></div>
+          <div><b>POSE</b> <span id="infer">—</span></div>
+          <div><b>POS</b> <span id="pos">0, 0</span></div>
+          <div><b>HDG</b> <span id="hdg">0°</span></div>
+        </div>
+      </div>
+
+      <div id="feed"></div>
+      <div id="guide"></div>
+
+      <!-- bottom HUD -->
+      <div class="hud-bottom">
+        <div class="bar"><label>HP</label><div class="track"><i id="hp" class="hp"></i></div></div>
+        <div class="bar"><label>MP</label><div class="track"><i id="mp" class="mp"></i></div></div>
+        <div class="bar"><label>SP</label><div class="track"><i id="sp" class="sp"></i></div></div>
+      </div>
+      <div class="keys mono">Play: your spot is set when you calibrate · step forward to walk (further = run) · step back to back up · step sideways to turn · back on your spot = stop · hop to jump · jog in place with high knees also walks · Recalibrate = new spot</div>
+
+      <!-- intro -->
+      <div id="intro">
+        <div class="intro-card">
+          <div class="eyebrow">PROTOTYPE 0.1</div>
+          <h1>Your body is the controller.</h1>
+          <p>The webcam feed goes through a pose AI (MediaPipe Pose Landmarker), which runs entirely in this browser tab. Your gestures become game actions. Stand about 2.5 m back so your whole body is in frame.</p>
+          <label class="field">Pose AI
+            <select id="model"></select>
+          </label>
+          <div class="row">
+            <button id="startCam" class="primary">Enable camera</button>
+            <button id="startKb">Keyboard only</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side">
+      <div id="camCard" class="card">
+        <div class="card-h"><span>INPUT · WEBCAM</span><span id="status" data-kind="">Idle</span></div>
+        <div class="cam-wrap">
+          <video id="cam" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="nocam-msg mono">no camera</div>
+        </div>
+        <div class="src-row">
+          <select id="source" title="Pose AI model"></select>
+          <select id="avatarMode" title="How the avatar uses your pose">
+            <option value="play" selected>Play: copy my body, camera behind</option>
+            <option value="mirror">Mirror: copy my body, camera in front</option>
+            <option value="game">Game: gestures</option>
+          </select>
+        </div>
+        <div class="src-row">
+          <select id="handMode" title="Hand / finger tracking">
+            <option value="mp">Hands: MediaPipe Hands</option>
+            <option value="body">Hands: from body AI</option>
+            <option value="off">Hands: off</option>
+          </select>
+        </div>
+        <div id="srcStats" class="mono dim src-stats"></div>
+        <div class="row tight">
+          <button id="recal">Recalibrate</button>
+          <button id="recordBtn" title="Guided 70 s session saved to recordings/ for the replay bench">● Record test</button>
+          <button id="recordMoveBtn" title="Guided 60 s movement test (walk in place, steer, hop) saved to recordings/ for tuning Play mode">● Record movement</button>
+          <button id="capturePoseBtn" title="Define a new pose by doing it: saved to poses/ with a photo and your note of what it should do">◎ Capture pose</button>
+          <label class="chk"><input type="checkbox" id="optSkel" checked /> skeleton</label>
+          <label class="chk" title="Head tracking (MediaPipe Face Landmarker)"><input type="checkbox" id="optHead" checked /> head</label>
+          <label class="chk" title="Experimental: Depth Anything V2 depth map (downloads ~50 MB once)"><input type="checkbox" id="optDepth" /> depth</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>ACTION BUS</span><span class="dim mono">→ game / gamepad</span></div>
+        <div class="axis" data-axis="moveY"><label>MOVE Y</label><div class="axis-track"><i></i></div></div>
+        <div class="axis" data-axis="moveX"><label>STRAFE</label><div class="axis-track"><i></i></div></div>
+        <div class="axis" data-axis="turn"><label>TURN</label><div class="axis-track"><i></i></div></div>
+        <div class="pills">
+          <span data-pill="jump">JUMP</span>
+          <span data-pill="crouch">SNEAK</span>
+          <span data-pill="sprint">SPRINT</span>
+          <span data-pill="attack">ATTACK</span>
+          <span data-pill="block">BLOCK</span>
+          <span data-pill="cast">CAST</span>
+          <span data-pill="shout">SHOUT</span>
+        </div>
+        <div class="hands-row"><span>L HAND <b id="handL">—</b></span><span>R HAND <b id="handR">—</b></span></div>
+        <div class="meters mono">
+          <div>lean <b data-meter="lean">—</b></div>
+          <div>side <b data-meter="side">—</b></div>
+          <div>twist <b data-meter="twist">—</b></div>
+          <div>steps/s <b data-meter="cadence">—</b></div>
+          <div>hop <b data-meter="hip">—</b></div>
+          <div>swing <b data-meter="swing">—</b></div>
+          <div>reach <b data-meter="reach">—</b></div>
+        </div>
+      </div>
+
+      <div class="card" id="posesCard">
+        <div class="card-h"><span>POSES</span><span class="dim mono">hold a pose to trigger it</span></div>
+        <form id="poseForm" hidden>
+          <label class="field">Name <input id="poseName" maxlength="40" placeholder="e.g. fireball" required /></label>
+          <label class="field">What should it do? <textarea id="poseDesc" rows="3" placeholder="e.g. throw a fireball from my right hand where I point"></textarea></label>
+          <div class="row">
+            <button type="submit" class="primary">Start (5 s to get in position)</button>
+            <button type="button" id="poseCancel">Cancel</button>
+          </div>
+        </form>
+        <div id="poseList" class="pose-list mono"><div class="dim">No poses yet. Click ◎ Capture pose.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>TUNING</span></div>
+        <div class="opts">
+          <label class="chk"><input type="checkbox" id="optLean" checked /> Lean to move</label>
+          <label class="chk"><input type="checkbox" id="optMarch" checked /> March to run</label>
+          <label class="chk"><input type="checkbox" id="optTwist" checked /> Twist to turn</label>
+          <label class="chk"><input type="checkbox" id="optInvLean" /> invert lean</label>
+          <label class="chk"><input type="checkbox" id="optInvStrafe" /> invert strafe</label>
+          <label class="chk"><input type="checkbox" id="optInvTurn" /> invert turn</label>
+        </div>
+        <label class="slider">Avatar smoothing <span id="smoothVal" class="mono">70%</span>
+          <input type="range" id="optSmooth" min="0" max="1" step="0.05" value="0.7" />
+        </label>
+        <label class="slider" title="Shows your pose this much in the past, blended between camera frames: smooth motion instead of steps, at the cost of delay">Motion blending <span id="interpVal" class="mono">0 ms</span>
+          <input type="range" id="optInterp" min="0" max="80" step="5" value="0" />
+        </label>
+        <label class="slider">Prediction <span id="leadVal" class="mono">0 ms</span>
+          <input type="range" id="optLead" min="0" max="100" step="5" value="0" />
+        </label>
+        <label class="slider">Sensitivity <span id="sensVal" class="mono">1.00×</span>
+          <input type="range" id="optSens" min="0.5" max="2" step="0.05" value="1" />
+        </label>
+      </div>
+
+      <details class="card" open>
+        <summary class="card-h"><span>GESTURES</span></summary>
+        <table class="gest">
+          <tr><td>Lean forward / back</td><td>Walk</td></tr>
+          <tr><td>Lean sideways</td><td>Strafe</td></tr>
+          <tr><td>Twist shoulders</td><td>Turn</td></tr>
+          <tr><td>March in place</td><td>Run (fast = sprint)</td></tr>
+          <tr><td>Hop</td><td>Jump</td></tr>
+          <tr><td>Squat</td><td>Sneak</td></tr>
+          <tr><td>Fast right-hand swing</td><td>Attack</td></tr>
+          <tr><td>Point left arm at the camera, then drop it</td><td>Charge, then release the spell</td></tr>
+          <tr><td>Forearms in front of face</td><td>Block</td></tr>
+          <tr><td>Both hands above head</td><td>Shout</td></tr>
+        </table>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
