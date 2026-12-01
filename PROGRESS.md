@@ -32,12 +32,24 @@ Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
 - Multiplayer: no TURN server, so very strict networks cannot connect (APPROACH.md, "Multiplayer").
 - Pose book: squat-like poses get confused with standing when facing the camera
   (APPROACH.md, "Pose book").
+- Latency (> 1 s reported) and tracking drops: first run the five-minute check in
+  [`research/LATENCY_REVIEW.md`](research/LATENCY_REVIEW.md) (does the 2D overlay lag, or only the
+  avatar / powers / walking?), then follow its prioritised list.
 - Original goal, not started: the Skyrim bridge (virtual ViGEm gamepad, APPROACH.md section 3).
 
 ## Journal
 
 Newest first. One entry per work session or notable commit: date, who, what was done, and what
 the other person needs to know (files touched, gotchas, anything broken).
+
+### 2026-12-01 · Erwan (latency review)
+- `research/LATENCY_REVIEW.md`: research and diagnosis only, no code changed. The > 1 s latency is
+  most likely local: either delays built into the action layer (3 steps to start walking,
+  0.3 s pose hold, hand re-acquire and debouncing add up to ~0.7-1 s), or GPU oversubscription
+  (five MediaPipe WebGL graphs, one per worker, plus a shadow-casting point light). It includes a
+  five-minute check to tell them apart, a comparison of browser models / runtimes / filters
+  (RTMW, open-body-tracker, LiteRT.js, onnxruntime-web, MediaStreamTrackProcessor) and a
+  prioritised list. Nothing was measured live: whoever has the webcam, please run the check.
 
 ### 2026-12-01 · Erwan (diagrams)
 - `docs/diagrams.md`: Mermaid diagrams (rendered by GitHub): system context, module import graph,

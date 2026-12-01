@@ -610,3 +610,10 @@ only a few are clear side-on hands that RTMPose sometimes gets. Verdict: keep Me
 drops are blur + crop placement, not training. Next levers: shorter webcam exposure (less blur),
 the existing held-hand fallback; RTMW (body + hands in one model) would fix crop placement only.
 
+
+## Latency and reliability review (2026-12-01, research/LATENCY_REVIEW.md)
+Reported: > 1 s latency, some jumps and losses. Code reading (no live measurement): model time is
+~23-60 ms, so the second is local. Candidates: action-layer delays by design (locomotion
+`minSteps` 3 / `hold` 0.4 s, pose book `holdStart` 0.3 s, hand re-acquire + `Stable(4)` + shape
+easing) or GPU contention (5 MediaPipe WebGL contexts + point-light cube shadows). Check, comparison
+of alternatives and prioritised next steps in `research/LATENCY_REVIEW.md`.
