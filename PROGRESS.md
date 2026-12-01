@@ -39,6 +39,13 @@ Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
 Newest first. One entry per work session or notable commit: date, who, what was done, and what
 the other person needs to know (files touched, gotchas, anything broken).
 
+### 2026-12-01 · Erwan (diagrams)
+- `docs/diagrams.md`: Mermaid diagrams (rendered by GitHub): system context, module import graph,
+  per-frame data flow, sequence diagrams (camera start, one camera frame, hand pipeline, pose
+  capture, a pose triggering a power, multiplayer join / state / hit, shared time stop), state
+  machines (calibration, time stop, hand status, Play-mode movement) and the research loop. All 15
+  checked with mermaid 11.4.1. Linked from `docs/README.md`. Update them when you change the flow.
+
 ### 2026-12-01 · Erwan (docs)
 - New `docs/` folder: technical documentation of the whole project (`docs/README.md` index,
   `architecture.md`, `tracking.md`, `gameplay.md`, `multiplayer.md`, `development.md`). Describes the

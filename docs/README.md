@@ -18,6 +18,7 @@ who needs to change it. It describes the code as of 2026-12-01.
 | [tracking.md](tracking.md) | Body sources (MediaPipe in Web Workers, open-body-tracker, local server), room position, hands, head, body solver, guided calibration |
 | [gameplay.md](gameplay.md) | Avatar modes, Play-mode locomotion ("the room is the joystick"), the older gesture layer, powers (laser), the pose book and pose effects (flight, finger gun, time stop), avatar, world, effects, HUD |
 | [multiplayer.md](multiplayer.md) | Serverless rooms over WebRTC (Trystero): messages, authority model, hits, shared time stop |
+| [diagrams.md](diagrams.md) | Mermaid graphs: system context, module dependencies, per-frame data flow, sequence diagrams (startup, a camera frame, hands, pose capture, powers, multiplayer, time stop), state machines, research loop |
 | [development.md](development.md) | Running locally, dev mode, URL switches, the `window.__cc` console handle, recording sessions, research benchmarks and the Python pose server, adding a pose or effect, deployment |
 
 ## The project in one paragraph
