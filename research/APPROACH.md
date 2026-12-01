@@ -589,3 +589,21 @@ Also in Mirror and Game modes (needs hand tracking on).
 - **Tested** with two tabs on localhost: both see each other at the right positions, a bullet hit
   (shooter "HIT BOB", victim -0.12 hp), laser 0.5 s ≈ -0.2 hp, and time stop freezes and releases
   the other player.
+
+## Hands without a palm detector: RTMPose-m hand (2026-12-01, research/server/handrtm.py)
+Question: MediaPipe Hands drops hands; is that its palm detector (a training issue)? Test: RTMPose-m
+hand (OpenMMLab, ONNX, top-down: always returns 21 points + scores for a crop) on the same body-wrist
+crops as the browser, session 2026-11-30T15-31, 4378 wrist-visible side-frames.
+| | MediaPipe | RTMPose-m hand |
+|---|---|---|
+| hand found | 85.7% | 28-31% (mean score >= 0.5) |
+| arms-fast phase | 49% | 9-10% |
+| MediaPipe misses rescued | | 1-2% (>= 0.5) |
+| agreement with MediaPipe when both see it | | PCK@0.2 57-65% |
+| time, both hands | 34 ms | 13 ms (CUDA) |
+MediaPipe or RTMPose ("either") only reaches ~86%. Looking at 40 missed crops: most show no hand
+(the body wrist lags in fast swings, so the crop is in the wrong place) or a motion-blur smear;
+only a few are clear side-on hands that RTMPose sometimes gets. Verdict: keep MediaPipe Hands; the
+drops are blur + crop placement, not training. Next levers: shorter webcam exposure (less blur),
+the existing held-hand fallback; RTMW (body + hands in one model) would fix crop placement only.
+

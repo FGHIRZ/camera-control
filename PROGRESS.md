@@ -22,13 +22,13 @@ result in the journal). This keeps two Claude sessions from working on the same 
 
 | Work | Who | Branch | Since | Notes |
 |---|---|---|---|---|
-| Hands without a palm detector: RTMPose-m hand vs MediaPipe Hands | Paul | `main` | 2026-12-01 | Bench `research/server/handrtm.py` added, conclusion not yet written in APPROACH.md |
 
 ## Next steps
 
 Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
 
-- Conclude the RTMPose hand bench and decide whether it replaces MediaPipe Hands when the palm is lost.
+- Hands drop in fast swings (motion blur): try a shorter webcam exposure via the camera's
+  `exposureMode` / `exposureTime` constraints (APPROACH.md, "Hands without a palm detector").
 - Multiplayer: no TURN server, so very strict networks cannot connect (APPROACH.md, "Multiplayer").
 - Pose book: squat-like poses get confused with standing when facing the camera
   (APPROACH.md, "Pose book").
@@ -38,6 +38,13 @@ Ideas and tasks nobody has taken yet. To take one, move it to "In progress".
 
 Newest first. One entry per work session or notable commit: date, who, what was done, and what
 the other person needs to know (files touched, gotchas, anything broken).
+
+### 2026-12-01 · Paul (later)
+- `CLAUDE.md`: we now commit and push **directly to `main`**, no branches or pull requests.
+  `git pull --rebase` before starting and before pushing, never force-push.
+- RTMPose hand bench concluded: it doesn't fix the hand drops (they come from motion blur and the
+  crop missing the hand in fast swings), so MediaPipe Hands stays. Details in APPROACH.md,
+  "Hands without a palm detector".
 
 ### 2026-12-01 · Erwan
 - Added this `PROGRESS.md`, and a "Coordination" section in `CLAUDE.md` asking every Claude
