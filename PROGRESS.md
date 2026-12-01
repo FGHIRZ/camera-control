@@ -40,9 +40,13 @@ Newest first. One entry per work session or notable commit: date, who, what was 
 the other person needs to know (files touched, gotchas, anything broken).
 
 ### 2026-12-01 · Erwan
-- Added this `PROGRESS.md` and `CLAUDE.md` (shared instructions for Claude sessions).
+- Added this `PROGRESS.md`, and a "Coordination" section in `CLAUDE.md` asking every Claude
+  session to read it first and update it in each commit.
 
 ### 2026-12-01 · Paul
+- `e69688c` `CLAUDE.md` (project notes and rules for every Claude) and the `@claude` GitHub
+  workflow (`.github/workflows/claude.yml`, needs an `ANTHROPIC_API_KEY` or
+  `CLAUDE_CODE_OAUTH_TOKEN` repo secret).
 - `f0bffa2` Research: RTMPose-m hand vs MediaPipe Hands bench (`research/server/handrtm.py`).
 - `ea72f72` World: night forest with a campfire in the centre (`src/world.js`). Players spawn
   around the fire, the compass points to it.
